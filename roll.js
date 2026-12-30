@@ -99,7 +99,7 @@ function drawRoll(pos) {
     }
 
     for (const ch of [3, 2, 1, 0]) {
-      g.globalAlpha = song.ch[ch].mute ? 0.25 : 1;
+      g.globalAlpha = audible(ch) ? 1 : 0.25;
       for (const n of part.p.n[ch]) {
         const x = x0 + n.s * cw;
         const len = n.l * cw;

@@ -24,6 +24,8 @@ Para actualizarla, sube los archivos cambiados y abre la app dos veces con inter
 - Las líneas finas de color son las notas de los otros canales.
 - **Acordes** elige un acorde por compás y puede tocar el bajo y la armonía. Las filas claras son las notas del acorde.
 - **Sonido → Velocidad por sección** hace una sección más lenta o más rápida que el resto.
+- **Tocar el canal abierto** lo silencia. **Mantenerlo pulsado** deja sonando solo ese.
+- **100%** (arriba) baja la velocidad de escucha al 75% o al 50%, sin cambiar la canción.
 - Cada canal suena de nota en nota, como en la consola.
 - **Canción** ordena los patrones. Lo que va antes de «bucle» es la introducción y suena una vez.
 

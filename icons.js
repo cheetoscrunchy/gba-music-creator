@@ -105,6 +105,32 @@ const ICONS = {
 ..#...#...#.
 ..#...#...#.
 ............`,
+  speaker: `
+............
+......#.....
+.....##..#..
+....###...#.
+.######.#.#.
+.######.#.#.
+.######.#.#.
+.######.#.#.
+....###...#.
+.....##..#..
+......#.....
+............`,
+  muted: `
+............
+......#.....
+.....##.....
+....###.....
+.######.#.#.
+.######.#.#.
+.######..#..
+.######.#.#.
+....###.#.#.
+.....##.....
+......#.....
+............`,
   save: `
 ############
 #..######..#
@@ -170,6 +196,8 @@ function pixelText(text, colors, scale) {
   svg.style.height = `${8 * scale}px`;
   return svg;
 }
+
+const pixelIcon = (name) => pixelSvg(12, 12, [[pixelPath(ICONS[name].trim().split('\n')), 'currentColor']]);
 
 for (const i of document.querySelectorAll('[data-icon]')) {
   const flip = i.dataset.icon === 'redo';

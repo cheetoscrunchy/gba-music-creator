@@ -246,6 +246,7 @@ function restore(from, to) {
   const old = JSON.parse(item.json);
   songs[songs.indexOf(song)] = old;
   song = old;
+  if (ctx) updateGains();
   fixSelection();
   saveSoon();
   render();
@@ -256,6 +257,7 @@ function fixSelection() {
 }
 function openSong(s) {
   stop();
+  solo = -1;
   song = s;
   pat = song.order[0];
   slot = 0;
@@ -279,6 +281,11 @@ let ctx = null;
 let gains = [];
 let playMode = 'pattern';
 let pl = null;
+let listen = 100;     // velocidad de escucha en %, no se guarda ni afecta al WAV
+let solo = -1;        // canal que se oye en solitario; tampoco se guarda
+
+const audible = (ch) => (solo >= 0 ? ch === solo : !song.ch[ch].mute);
+const liveGain = (ch) => (audible(ch) ? Synth.channelGain(ch, { ...song.ch[ch], mute: false }) : 0);
 
 function audio() {
   if (!ctx) {
@@ -289,7 +296,7 @@ function audio() {
   updateGains();
 }
 function updateGains() {
-  gains.forEach((g, i) => g.gain.setTargetAtTime(Synth.channelGain(i, song.ch[i]), ctx.currentTime, 0.01));
+  gains.forEach((g, i) => g.gain.setTargetAtTime(liveGain(i), ctx.currentTime, 0.01));
 }
 function startNote(ch, pitch, dur, when, out, set = song.ch[ch]) {
   const data = Synth.note(ch, pitch, dur, set);
@@ -339,7 +346,7 @@ function schedule() {
   while (pl.next < ctx.currentTime + 0.15) {
     const p = song.patterns[pl.pat];
     if (!p || pl.step >= p.bars * song.bar) { nextPattern(); continue; }
-    const dur = 60 / Synth.bpmOf(song, p) / 4;
+    const dur = 60 / Synth.bpmOf(song, p) / 4 / (listen / 100);
     for (let ch = 0; ch < 4; ch++) {
       const n = p.n[ch].find((x) => x.s === pl.step);
       if (!n) continue;
@@ -620,10 +627,13 @@ function renderEdit() {
 
   $('chans').textContent = '';
   CHANNELS.forEach((c, i) => {
-    const b = el('button', 'chan' + (i === chan ? ' on' : '') + (song.ch[i].mute ? ' muted-ch' : ''), c.name);
+    const on = audible(i);
+    const b = el('button', 'chan' + (i === chan ? ' on' : '') + (on ? '' : ' muted-ch'), c.name);
     b.type = 'button';
+    b.dataset.ch = i;
     b.style.setProperty('--c', `var(--c${i})`);
-    b.onclick = () => { chan = i; render(); };
+    if (i === chan || !on) b.append(pixelIcon(on ? 'speaker' : 'muted'));
+    b.setAttribute('aria-label', `${c.name}${i === chan ? ', abierto' : ''}${on ? '' : ', silenciado'}`);
     $('chans').append(b);
   });
   $('lens').style.visibility = chan === 3 ? 'hidden' : '';
@@ -636,6 +646,45 @@ function renderEdit() {
   for (const b of $('lens').children) b.classList.toggle('on', Number(b.dataset.len) === newLen);
   renderGrid();
 }
+
+// Tocar un canal lo abre; tocar el que ya está abierto lo silencia;
+// mantenerlo pulsado deja sonando solo ese
+let holdTimer = 0;
+let held = false;
+function openChannel(i) {
+  if (i !== chan) {
+    chan = i;
+    if (solo >= 0) solo = i;      // el "solo" acompaña al canal que miras
+  } else if (solo >= 0) {
+    solo = -1;
+    toast('Vuelven a sonar los demás canales.');
+  } else {
+    change(() => { song.ch[i].mute = !song.ch[i].mute; });
+    toast(song.ch[i].mute ? `${CHANNELS[i].name}: silenciado. Tócalo otra vez para oírlo.` : `${CHANNELS[i].name}: activado.`);
+  }
+  if (ctx) updateGains();
+  render();
+}
+function soloChannel(i) {
+  solo = solo === i ? -1 : i;
+  chan = i;
+  toast(solo < 0 ? 'Vuelven a sonar los demás canales.' : `Solo suena: ${CHANNELS[i].name}. Tócalo para volver.`);
+  if (ctx) updateGains();
+  render();
+}
+$('chans').addEventListener('pointerdown', (e) => {
+  const b = e.target.closest('.chan');
+  held = false;
+  clearTimeout(holdTimer);
+  if (b) holdTimer = setTimeout(() => { held = true; soloChannel(Number(b.dataset.ch)); }, 450);
+});
+for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) $('chans').addEventListener(ev, () => clearTimeout(holdTimer));
+$('chans').addEventListener('contextmenu', (e) => e.preventDefault());
+$('chans').addEventListener('click', (e) => {
+  const b = e.target.closest('.chan');
+  if (held) { held = false; return; }
+  if (b) openChannel(Number(b.dataset.ch));
+});
 
 function renderOrder() {
   const box = $('order');
@@ -845,6 +894,8 @@ function renderLoad() {
   });
 }
 function renderUndo() {
+  $('listen').textContent = `${listen}%`;
+  $('listen').classList.toggle('slow', listen !== 100);
   $('undo').disabled = !undoStack.length;
   $('redo').disabled = !redoStack.length;
 }
@@ -888,7 +939,22 @@ for (const b of $('mode').children) {
   };
 }
 for (const b of document.querySelectorAll('.tabs button')) b.onclick = () => show(b.dataset.view);
-for (const b of $('lens').children) b.onclick = () => { newLen = Number(b.dataset.len); render(); };
+const LEN_TEXT = {
+  1: 'semicorchea, 1 casilla', 2: 'corchea, 2 casillas (medio tiempo)',
+  4: 'negra, 4 casillas (un tiempo)', 8: 'blanca, 8 casillas (dos tiempos)',
+};
+for (const b of $('lens').children) {
+  b.onclick = () => {
+    newLen = Number(b.dataset.len);
+    toast(`Notas nuevas: ${LEN_TEXT[newLen]}`);
+    render();
+  };
+}
+$('listen').onclick = () => {
+  listen = { 100: 75, 75: 50, 50: 100 }[listen];
+  toast(listen === 100 ? 'Velocidad normal.' : `Escuchas al ${listen}%. La canción y el WAV no cambian.`);
+  renderUndo();
+};
 
 // Recorta las notas que ya no caben al acortar un patrón
 function fit(p) {
@@ -993,7 +1059,8 @@ $('wav').onclick = () => {
   toast('Creando el WAV…');
   setTimeout(() => {
     download(Synth.wav(song), `${fileName(song.name)}.wav`);
-    toast('WAV creado. Míralo en Descargas.');
+    const off = CHANNELS.filter((_, i) => song.ch[i].mute).map((c) => c.name);
+    toast(off.length ? `WAV creado SIN : está silenciado.` : 'WAV creado. Míralo en Descargas.');
   }, 50);
 };
 $('backup').onclick = () => {
