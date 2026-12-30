@@ -229,6 +229,9 @@ body { word-spacing: -2px; }
 #roll-space { height: 100%; min-width: 100%; }
 #roll-canvas { position: sticky; left: 0; display: block; }
 
+.row.outside { background-color: #0d0b16; }
+.outside .key { background-color: #0d0b16; font-style: normal; color: #8b9bb4; }
+
 /* Barra superior y canales */
 .transport .icon { width: 40px; padding: 0; flex: none; }
 .transport .play { width: 44px; padding: 0; flex: none; }

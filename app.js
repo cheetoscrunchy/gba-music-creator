@@ -201,6 +201,7 @@ let view = 'home';
 let hadData = false;  // ya había canciones guardadas
 let newLen = 2;
 let zoom = 1;
+let showAll = false;  // enseña también las notas de fuera de la escala
 let clipboard = null;
 let undoStack = [];
 let redoStack = [];
@@ -407,7 +408,7 @@ function buildRows() {
   const used = new Set(song.patterns[pat].n[chan].map((n) => n.p));
   const out = [];
   for (let p = hi; p >= lo; p--) {
-    if (SCALES[song.scale].steps.includes((p - song.root + 120) % 12) || used.has(p)) out.push(p);
+    if (showAll || SCALES[song.scale].steps.includes((p - song.root + 120) % 12) || used.has(p)) out.push(p);
   }
   return out;
 }
@@ -983,9 +984,10 @@ $('more').onclick = () => {
   $('menu-title').textContent = `Patrón ${letterOf(pat)} - ${CHANNELS[chan].name}`;
   const off = {
     paste: !clipboard || clipboard.drums !== (chan === 3),
-    up: chan === 3, down: chan === 3, del: song.patterns.length === 1,
+    up: chan === 3, down: chan === 3, all: chan === 3, del: song.patterns.length === 1,
   };
   for (const b of $('menu').querySelectorAll('[data-act]')) b.disabled = !!off[b.dataset.act];
+  $('menu').querySelector('[data-act=all]').textContent = showAll ? 'Ver solo la escala' : 'Ver todas las notas';
   $('menu').showModal();
 };
 function octave(d) {
@@ -1026,6 +1028,10 @@ const actions = {
       song.order = song.order.map((p) => (p > pat ? p - 1 : p));
     });
     fixSelection();
+  },
+  all() {
+    showAll = !showAll;
+    toast(showAll ? 'Las filas oscuras son de fuera de la escala.' : 'Solo la escala. Las notas que pusiste fuera siguen ahí.');
   },
   zoom() { zoom = (zoom + 1) % ZOOMS.length; },
   close() {},

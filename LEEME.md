@@ -20,7 +20,7 @@ Para actualizarla, sube los archivos cambiados y abre la app dos veces con inter
 
 - **Tocar un hueco** pone una nota. **Tocar una nota** la borra.
 - **Arrastrar una nota** la mueve. **Arrastrar su borde derecho** la alarga.
-- Solo aparecen las notas de la escala elegida; las amarillas son la tónica.
+- Solo aparecen las notas de la escala elegida; las amarillas son la tónica. **··· → Ver todas las notas** enseña también las de fuera.
 - Las líneas finas de color son las notas de los otros canales.
 - **Acordes** elige un acorde por compás y puede tocar el bajo y la armonía. Las filas claras son las notas del acorde.
 - **Sonido → Velocidad por sección** hace una sección más lenta o más rápida que el resto.
