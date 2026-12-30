@@ -34,6 +34,7 @@ Para actualizarla, sube los archivos cambiados y abre la app dos veces con inter
 | `icons.js` | Iconos y título dibujados a píxel |
 | `synth.js` | Sonido de los 4 canales y exportación a WAV |
 | `chords.js` | Acordes, progresiones y acompañamiento automático |
+| `roll.js` | Vista de la canción entera |
 | `start.js` | Inicio y asistente para crear canciones |
 | `app.js` | Edición, reproducción y guardado |
 | `index.html`, `styles.css` | Pantallas y diseño |

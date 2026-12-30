@@ -329,7 +329,7 @@ function stop() {
   pl = null;
   document.body.classList.remove('playing');
   $('play').setAttribute('aria-label', 'Reproducir');
-  if (view === 'song') renderOrder();
+  if (view === 'song') { renderOrder(); drawRoll(); }
   const h = $('sheet').querySelector('.head');
   if (h) h.hidden = true;
 }
@@ -366,6 +366,7 @@ function drawHead() {
   while (pl.queue.length > 1 && pl.queue[1].t <= t) pl.queue.shift();
   const q = pl.queue[0];
   if (q && q.t <= t) {
+    if (view === 'song' && playMode === 'song') drawRoll({ oi: q.oi, step: q.step + clamp((t - q.t) / q.dur, 0, 1) });
     if (view === 'song' && playMode === 'song' && pl.now !== q.oi) {
       pl.now = q.oi;
       [...$('order').children].forEach((c, i) => c.classList.toggle('now', i === q.oi));
@@ -652,6 +653,7 @@ function renderOrder() {
 }
 function renderSong() {
   renderOrder();
+  renderRoll();
   const tools = $('slot-tools');
   tools.textContent = '';
   const tool = (label, off, fn) => {

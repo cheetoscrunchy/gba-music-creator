@@ -94,7 +94,13 @@
 
     <!-- ===== CANCIÓN ===== -->
     <section id="view-song" class="view" hidden>
-      <h1>Orden de la canción</h1>
+      <div class="panel-head">
+        <h1 class="grow">Canción entera</h1>
+        <button id="roll-zoom" class="btn" type="button">Zoom</button>
+      </div>
+      <div id="roll" class="roll" role="img" aria-label="Notas de toda la canción"><div id="roll-space"><canvas id="roll-canvas"></canvas></div></div>
+      <p class="muted">Toca una sección para elegirla. El play empieza desde ella.</p>
+      <h2>Orden</h2>
       <p class="muted">Los patrones suenan de izquierda a derecha. Al terminar, la música vuelve a la marca de bucle: lo anterior es la introducción.</p>
       <div id="order" class="order"></div>
       <div id="slot-tools" class="btns"></div>
@@ -185,6 +191,7 @@
   <script src="synth.js"></script>
   <script src="app.js"></script>
   <script src="chords.js"></script>
+  <script src="roll.js"></script>
   <script src="start.js"></script>
 </body>
 </html>

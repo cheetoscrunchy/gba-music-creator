@@ -1,9 +1,9 @@
 // Permite usar la app sin conexión: con internet descarga lo último y lo guarda;
 // sin internet usa la copia. Al cambiar archivos, sube el número de versión.
 const PREFIX = 'cuatro-canales-';
-const CACHE = PREFIX + 'v9';
+const CACHE = PREFIX + 'v10';
 const FILES = [
-  './', './index.html', './styles.css', './icons.js', './synth.js', './app.js', './chords.js', './start.js',
+  './', './index.html', './styles.css', './icons.js', './synth.js', './app.js', './chords.js', './roll.js', './start.js',
   './manifest.webmanifest', './fonts/m3x6.ttf', './fonts/m3x6-extra.ttf', './icons/icon-192.png', './icons/icon-512.png',
 ];
 
