@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#181425">
+  <meta name="description" content="Compositor de música de 4 canales">
+  <title>GBA Music Creator</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="transport">
+    <button class="icon" type="button" data-back aria-label="Volver al inicio">
+      <i data-icon="home"></i>
+    </button>
+    <button id="play" class="play" type="button" aria-label="Reproducir">
+      <i class="i-play" data-icon="play"></i><i class="i-stop" data-icon="stop"></i>
+    </button>
+    <div id="mode" class="seg" role="group" aria-label="Qué suena">
+      <button type="button" data-mode="pattern">Patrón</button>
+      <button type="button" data-mode="song">Canción</button>
+    </div>
+    <span class="grow"></span>
+    <button id="undo" class="icon" type="button" aria-label="Deshacer">
+      <i data-icon="undo"></i>
+    </button>
+    <button id="redo" class="icon" type="button" aria-label="Rehacer">
+      <i data-icon="redo"></i>
+    </button>
+  </header>
+
+  <main>
+    <!-- ===== INICIO ===== -->
+    <section id="view-home" class="view home">
+      <img src="icons/icon-192.png" alt="" width="96" height="96">
+      <h1 id="logo" class="logo" aria-label="GBA Music Creator"></h1>
+      <div id="home-actions" class="stack"></div>
+    </section>
+
+    <!-- ===== CREAR ===== -->
+    <section id="view-new" class="view" hidden>
+      <p id="wiz-step" class="muted wiz-step"></p>
+      <h1 id="wiz-title"></h1>
+      <div id="wiz-body"></div>
+      <div class="wiz-nav">
+        <button class="btn" type="button" data-back>Atrás</button>
+        <button id="wiz-next" class="btn primary" type="button"></button>
+      </div>
+    </section>
+
+    <!-- ===== CARGAR ===== -->
+    <section id="view-load" class="view" hidden>
+      <h1>Cargar canción</h1>
+      <ul id="songs" class="songs"></ul>
+      <h2 id="examples-title">Ejemplos</h2>
+      <div id="examples" class="opts"></div>
+      <h2>¿La tienes en un archivo?</h2>
+      <div class="btns">
+        <button id="restore" class="btn" type="button">Importar copia</button>
+        <input id="file" type="file" accept="application/json,.json" hidden>
+        <button class="btn" type="button" data-back>Volver</button>
+      </div>
+    </section>
+    <!-- ===== COMPONER ===== -->
+    <section id="view-edit" class="view edit">
+      <div class="strip">
+        <div id="pats" class="chips" role="group" aria-label="Patrones"></div>
+        <select id="bars" aria-label="Compases del patrón">
+          <option value="1">1 compás</option>
+          <option value="2">2 compases</option>
+          <option value="4">4 compases</option>
+        </select>
+      </div>
+      <div id="chans" class="chans" role="group" aria-label="Canales"></div>
+      <p id="hint" class="hint"></p>
+      <div id="grid" class="grid"><div id="sheet" class="sheet"></div></div>
+      <div class="tools">
+        <div id="lens" class="seg" role="group" aria-label="Duración de las notas nuevas">
+          <button type="button" data-len="1" aria-label="Semicorchea">1/16</button>
+          <button type="button" data-len="2" aria-label="Corchea">1/8</button>
+          <button type="button" data-len="4" aria-label="Negra">1/4</button>
+          <button type="button" data-len="8" aria-label="Blanca">1/2</button>
+        </div>
+        <span class="grow"></span>
+        <button id="chords" class="btn" type="button">Acordes</button>
+        <button id="more" class="icon" type="button" aria-label="Más herramientas">
+          <i data-icon="more"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- ===== CANCIÓN ===== -->
+    <section id="view-song" class="view" hidden>
+      <h1>Orden de la canción</h1>
+      <p class="muted">Los patrones suenan de izquierda a derecha. Al terminar, la música vuelve a la marca de bucle: lo anterior es la introducción.</p>
+      <div id="order" class="order"></div>
+      <div id="slot-tools" class="btns"></div>
+      <h2>Añadir al final</h2>
+      <div id="palette" class="chips wrap"></div>
+      <p id="song-len" class="muted"></p>
+    </section>
+
+    <!-- ===== SONIDO ===== -->
+    <section id="view-sound" class="view" hidden>
+      <h1>Sonido</h1>
+      <div class="panel">
+        <div class="field">
+          <label for="bpm">Tempo</label>
+          <input id="bpm" type="range" min="60" max="220" step="1">
+          <output id="bpm-out"></output>
+        </div>
+        <div class="field two">
+          <label for="root">Tonalidad</label>
+          <select id="root"></select>
+          <select id="scale" aria-label="Escala"></select>
+        </div>
+        <div class="field two">
+          <label for="bar">Compás</label>
+          <select id="bar"><option value="16">4/4</option><option value="12">3/4</option></select>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Velocidad por sección</h2>
+        <p class="muted">Entre paréntesis, el tempo que resulta. Si cambias el general, se ajustan solas.</p>
+        <div id="speeds"></div>
+      </div>
+      <div id="mixer"></div>
+    </section>
+
+    <!-- ===== CANCIONES ===== -->
+    <section id="view-files" class="view" hidden>
+      <h1 id="file-name"></h1>
+      <p class="muted">Se guarda sola en este dispositivo.</p>
+      <h2>Llevarla al juego</h2>
+      <p class="muted">El WAV lleva dentro el punto de bucle. Los canales silenciados no se incluyen.</p>
+      <div class="btns"><button id="wav" class="btn primary" type="button">Exportar WAV</button></div>
+      <h2>Probar otra versión</h2>
+      <div class="btns"><button id="dup-song" class="btn" type="button">Duplicar esta canción</button></div>
+      <h2>Copia de seguridad</h2>
+      <p class="muted">Guarda todas tus canciones en un archivo. Se recupera desde Cargar canción.</p>
+      <div class="btns"><button id="backup" class="btn" type="button">Guardar copia</button></div>
+    </section>
+  </main>
+
+  <nav class="tabs" aria-label="Secciones">
+    <button type="button" data-view="edit"><i data-icon="edit"></i>Componer</button>
+    <button type="button" data-view="song"><i data-icon="song"></i>Canción</button>
+    <button type="button" data-view="sound"><i data-icon="sound"></i>Sonido</button>
+    <button type="button" data-view="files"><i data-icon="save"></i>Guardar</button>
+  </nav>
+
+  <dialog id="menu">
+    <h2 id="menu-title"></h2>
+    <div class="menu-list">
+      <button type="button" data-act="zoom">Cambiar zoom</button>
+      <button type="button" data-act="copy">Copiar canal</button>
+      <button type="button" data-act="paste">Pegar aquí</button>
+      <button type="button" data-act="up">Subir una octava</button>
+      <button type="button" data-act="down">Bajar una octava</button>
+      <button type="button" data-act="clear">Vaciar canal</button>
+      <button type="button" data-act="dup">Duplicar patrón</button>
+      <button type="button" data-act="del">Borrar patrón</button>
+      <button type="button" data-act="close">Cerrar</button>
+    </div>
+  </dialog>
+
+  <dialog id="chord-dlg" class="wide">
+    <h2 id="chord-title"></h2>
+    <div id="chord-body"></div>
+    <h2>Tocarlos por mí</h2>
+    <p class="muted">Sustituye el bajo y la armonía de esta sección. La melodía y el ritmo no cambian.</p>
+    <div class="opts two-col">
+      <button id="fill-calm" class="btn" type="button">Tranquilo</button>
+      <button id="fill-busy" class="btn" type="button">Movido</button>
+    </div>
+    <button id="chord-close" class="btn primary full" type="button">Listo</button>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="icons.js"></script>
+  <script src="synth.js"></script>
+  <script src="app.js"></script>
+  <script src="chords.js"></script>
+  <script src="start.js"></script>
+</body>
+</html>
